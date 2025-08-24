@@ -1,0 +1,139 @@
+# Version removed - Docker Compose v2 doesn't need it
+
+# Development override for docker-compose.yml
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+
+services:
+  # Backend API (Development overrides)
+  backend:
+    build:
+      target: development
+    environment:
+      NODE_ENV: development
+      # Override production secrets with development ones
+      DB_PASSWORD: construkto_dev_password
+      REDIS_PASSWORD: construkto_redis_dev
+      JWT_SECRET: construkto_dev_jwt_secret_not_for_production_use_only
+      JWT_REFRESH_SECRET: construkto_dev_jwt_refresh_secret_not_for_production_use_only
+      LOG_LEVEL: debug
+      LOG_FORMAT: dev
+      CORS_ORIGIN: http://localhost:3000,http://localhost:3001,http://localhost:80
+      # Development specific settings
+      ENABLE_MOCK_OCR: "true"
+      ENABLE_MOCK_STORAGE: "true"
+      ENABLE_MOCK_EMAIL: "true"
+      AUTO_SEED_DATABASE: "true"
+    volumes:
+      # Mount source code for hot reload
+      - ./backend:/app
+      - /app/node_modules
+      - backend_uploads:/app/uploads
+      - ./backend/logs:/app/logs
+    ports:
+      - "3000:3000"
+      - "9229:9229"  # Debugger port
+    command: ["npm", "run", "dev"]
+
+  # Frontend (Development overrides)
+  frontend:
+    build:
+      target: development
+      args:
+        REACT_APP_API_BASE_URL: http://localhost:3000/api/v1
+        REACT_APP_ENVIRONMENT: development
+        REACT_APP_VERSION: 1.0.0-dev
+    volumes:
+      # Mount source code for hot reload
+      - ./frontend/construkto-app:/app
+      - /app/node_modules
+    ports:
+      - "3001:3000"  # Different port to avoid conflict
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+      - FAST_REFRESH=true
+    command: ["npm", "start"]
+
+  # PostgreSQL (Development overrides)
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: construkto_dev_password
+      POSTGRES_USER: construkto_user
+      # Enable more logging in development
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=pt_BR.UTF-8 --auth-host=md5 --auth-local=trust"
+    command: >
+      postgres
+      -c log_statement=all
+      -c log_destination=stderr
+      -c log_min_duration_statement=0
+      -c max_connections=100
+
+  # Redis (Development overrides)
+  redis:
+    command: redis-server --appendonly yes --requirepass construkto_redis_dev --loglevel verbose
+
+  # Enable development profiles
+  pgadmin:
+    profiles: []  # Always run in development
+    environment:
+      PGADMIN_DEFAULT_PASSWORD: admin
+
+  redis-commander:
+    profiles: []  # Always run in development
+    environment:
+      REDIS_HOSTS: local:redis:6379:0:construkto_redis_dev
+
+  # Additional development services
+  
+  # Mailhog for email testing
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: construkto-mailhog
+    restart: unless-stopped
+    ports:
+      - "1025:1025"  # SMTP port
+      - "8025:8025"  # Web UI
+    networks:
+      - construkto-network
+    profiles:
+      - dev
+
+  # Swagger UI for API documentation
+  swagger-ui:
+    image: swaggerapi/swagger-ui:latest
+    container_name: construkto-swagger
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      SWAGGER_JSON: /app/swagger.json
+      BASE_URL: /swagger
+    volumes:
+      - ./backend/docs/swagger.json:/app/swagger.json:ro
+    networks:
+      - construkto-network
+    depends_on:
+      - backend
+    profiles:
+      - dev
+
+  # File browser for upload management
+  filebrowser:
+    image: filebrowser/filebrowser:latest
+    container_name: construkto-filebrowser
+    restart: unless-stopped
+    ports:
+      - "8082:80"
+    volumes:
+      - backend_uploads:/srv
+      - ./backend/config/filebrowser.json:/.filebrowser.json:ro
+    networks:
+      - construkto-network
+    profiles:
+      - dev
+
+# Additional volumes for development
+volumes:
+  mailhog_data:
+    driver: local
+  swagger_data:
+    driver: local
