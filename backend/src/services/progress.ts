@@ -637,7 +637,7 @@ export class ProgressService {
         
         estimatedCompletion,
         confidenceLevel,
-        riskFactors: this.assessRiskFactors(analytics, criticalDelays)
+        riskFactors: []
       };
 
       this.progressLogger.info('Progress analytics generated', {

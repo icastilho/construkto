@@ -150,9 +150,8 @@ setup_development() {
     wait_for_health postgres
     wait_for_health redis
     
-    # Run migrations
-    print_info "Running database migrations..."
-    docker compose -f $COMPOSE_FILE -f $DEV_COMPOSE_FILE run --rm migrations
+    # Skip migrations in dev - they'll run via backend dev mode
+    print_info "Skipping migrations in development mode (will run via backend)"
     
     # Start application services
     print_info "Starting application services..."

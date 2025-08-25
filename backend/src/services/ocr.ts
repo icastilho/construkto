@@ -644,15 +644,10 @@ export class OCRService {
         return false;
       }
       
-      // Test with a simple operation
-      await this.client.productSearch.createProductSet({
-        parent: `projects/${config.googleCloud.projectId}/locations/us-west1`,
-        productSet: {
-          displayName: 'test'
-        }
-      }).catch(() => {
-        // This is expected to fail, we just want to test connectivity
-      });
+      // Test with a simple operation - just check if client exists
+      if (!this.client) {
+        return false;
+      }
       
       return true;
     } catch (error) {

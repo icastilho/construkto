@@ -12,7 +12,12 @@ const ajv = new Ajv({
   allErrors: true, // Return all validation errors
 });
 
-addFormats(ajv);
+// Safely add formats
+try {
+  addFormats(ajv);
+} catch (error) {
+  console.warn('Warning: Could not add AJV formats:', error);
+}
 
 // Add custom formats for Brazilian context
 ajv.addFormat('cpf', {

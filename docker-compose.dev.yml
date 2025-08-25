@@ -16,7 +16,7 @@ services:
       JWT_SECRET: construkto_dev_jwt_secret_not_for_production_use_only
       JWT_REFRESH_SECRET: construkto_dev_jwt_refresh_secret_not_for_production_use_only
       LOG_LEVEL: debug
-      LOG_FORMAT: dev
+      LOG_FORMAT: simple
       CORS_ORIGIN: http://localhost:3000,http://localhost:3001,http://localhost:80
       # Development specific settings
       ENABLE_MOCK_OCR: "true"
@@ -130,6 +130,11 @@ services:
       - construkto-network
     profiles:
       - dev
+
+  # Disable migrations in development (use ts-node directly)
+  migrations:
+    profiles:
+      - disabled
 
 # Additional volumes for development
 volumes:

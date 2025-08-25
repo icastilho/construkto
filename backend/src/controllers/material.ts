@@ -1,5 +1,5 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { materialService } from '../services/material';
+import materialService from '../services/material';
 import { logger } from '../utils/logger';
 import {
   CreateMaterialRequest,

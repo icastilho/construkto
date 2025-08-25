@@ -639,7 +639,7 @@ export class MaterialService {
         success,
         failed,
         userId,
-        operation: 'BULK_UPDATE_MATERIALS'
+        operationName: 'BULK_UPDATE_MATERIALS'
       });
 
       return { success, failed, errors };

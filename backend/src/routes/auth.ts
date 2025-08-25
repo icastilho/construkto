@@ -1,5 +1,5 @@
 import { FastifyInstance, FastifyPluginOptions, FastifyPluginCallback } from 'fastify';
-import { authController } from '../controllers/auth';
+import authController from '../controllers/auth';
 import { 
   authenticate, 
   optionalAuth, 

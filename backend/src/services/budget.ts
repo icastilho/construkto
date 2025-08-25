@@ -326,10 +326,10 @@ export class BudgetService {
   async getExpenses(userId: string, params: ExpenseQueryParams): Promise<{
     expenses: Expense[];
     pagination: {
-      total: number;
+      page: number;
       limit: number;
-      offset: number;
-      hasMore: boolean;
+      total: number;
+      pages: number;
     };
   }> {
     try {
@@ -432,10 +432,10 @@ export class BudgetService {
       return {
         expenses,
         pagination: {
-          total,
+          page: Math.floor(offset / limit) + 1,
           limit,
-          offset,
-          hasMore: offset + limit < total
+          total,
+          pages: Math.ceil(total / limit)
         }
       };
 

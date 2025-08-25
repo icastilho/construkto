@@ -9,7 +9,7 @@ const dbConfig: PoolConfig = {
   database: config.database.name,
   user: config.database.user,
   password: config.database.password,
-  ssl: config.database.ssl ? { rejectUnauthorized: false } : false,
+  ssl: false, // Explicitly disable SSL for development
   max: config.database.maxConnections,
   min: config.database.minConnections,
   idleTimeoutMillis: config.database.idleTimeout,

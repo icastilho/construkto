@@ -1,6 +1,6 @@
 import Fastify from 'fastify';
 import multipart from '@fastify/multipart';
-import jwt from '@fastify/jwt';
+import fastifyJwt from '@fastify/jwt';
 import cookie from '@fastify/cookie';
 
 import { environment } from './config/environment';
@@ -15,9 +15,9 @@ import auditMiddleware from './middleware/auditLog';
 import validationMiddleware from './middleware/validation';
 
 // Import route modules
-import { authRoutes } from './routes/auth';
-import { projectRoutes } from './routes/project';
-import { materialRoutes } from './routes/material';
+import authRoutes from './routes/auth';
+import projectRoutes from './routes/project';
+import materialRoutes from './routes/material';
 import { storageRoutes } from './routes/storage';
 import { budgetRoutes } from './routes/budget';
 import { progressRoutes } from './routes/progress';
@@ -109,7 +109,7 @@ async function registerPlugins() {
   fastify.addHook('preValidation', contentTypeValidation);
 
   // JWT plugin
-  await fastify.register(jwt, {
+  await fastify.register(fastifyJwt, {
     secret: environment.jwt.secret,
     cookie: {
       cookieName: 'token',
@@ -200,12 +200,16 @@ async function registerRoutes() {
 async function initializeServices() {
   try {
     // Initialize database connection
-    await database.initialize();
+    await database.connect();
     logger.info('Database initialized successfully');
 
-    // Initialize storage service
-    await storageService.initializeBucket();
-    logger.info('Storage service initialized successfully');
+    // Initialize storage service (skip in development with mock enabled)
+    if (process.env.ENABLE_MOCK_STORAGE !== 'true') {
+      await storageService.initializeBucket();
+      logger.info('Storage service initialized successfully');
+    } else {
+      logger.info('Using mock storage service - skipping initialization');
+    }
 
   } catch (error) {
     logger.error('Failed to initialize services', {
@@ -222,7 +226,7 @@ async function gracefulShutdown() {
   
   try {
     await fastify.close();
-    await database.close();
+    await database.disconnect();
     logger.info('Graceful shutdown completed');
     process.exit(0);
   } catch (error) {
@@ -271,7 +275,7 @@ async function start() {
     // Start listening
     const address = await fastify.listen({
       port: environment.port,
-      host: environment.nodeEnv === 'production' ? '0.0.0.0' : 'localhost',
+      host: '0.0.0.0', // Always bind to all interfaces for Docker compatibility
     });
 
     logger.info('Server started successfully', {
